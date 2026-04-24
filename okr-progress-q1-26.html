@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OKR Q1'26 — Nexus DC Progress Report</title>
+<!-- Self-contained: no CDN, no assets. Upload this one .html to S3/GitHub Pages/nginx or open file:// locally. -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05070f;--bg2:#0a0f1e;
+  --card:rgba(16,24,44,.75);--card-b:rgba(255,255,255,.07);
+  --text:#f0f3ff;--text2:#a8b3cf;--muted:#5c6780;
+  --blue:#4f8cff;--cyan:#22d3ee;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;
+  --font-sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);color:var(--text);min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(79,140,255,.14),transparent 55%),
+    radial-gradient(ellipse at 85% 85%,rgba(168,85,247,.10),transparent 55%),
+    radial-gradient(ellipse at 50% 50%,rgba(34,211,238,.05),transparent 65%),
+    #05070f;
+  padding:40px 24px 80px;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(circle at 50% 40%,black 20%,transparent 75%);
+}
+
+/* LAYOUT */
+.wrap{max-width:960px;margin:0 auto;position:relative;z-index:1}
+
+/* HEADER */
+.header{margin-bottom:40px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border:1px solid rgba(34,211,238,.3);border-radius:999px;
+  background:rgba(34,211,238,.08);color:var(--cyan);
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+h1{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:8px}
+h1 span{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* META CHIPS */
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.chip{
+  padding:8px 14px;border:1px solid var(--card-b);border-radius:10px;
+  background:var(--card);backdrop-filter:blur(12px);
+  font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:2px;
+}
+.chip b{font-size:13px;color:var(--text);font-weight:600}
+
+/* OVERALL CARD */
+.overall{
+  background:var(--card);border:1px solid rgba(79,140,255,.25);border-radius:18px;
+  padding:28px 32px;margin-bottom:28px;backdrop-filter:blur(16px);
+  display:flex;gap:28px;align-items:center;position:relative;overflow:hidden;
+}
+.overall::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(79,140,255,.5),rgba(34,211,238,.4),transparent);
+}
+.ring-wrap{flex-shrink:0;position:relative;width:130px;height:130px}
+.ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring-bg{stroke:rgba(255,255,255,.06);stroke-width:8;fill:none}
+.ring-fill{stroke:url(#ringGrad);stroke-width:8;fill:none;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring-pct{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--blue);line-height:1}
+.ring-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.overall-text{flex:1}
+.overall-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:8px}
+/* OBJECTIVE CARDS */
+.obj-card{
+  background:var(--card);border:1px solid var(--card-b);border-radius:16px;
+  padding:24px 28px;margin-bottom:16px;backdrop-filter:blur(12px);
+  position:relative;overflow:hidden;transition:border-color .2s;
+}
+.obj-card:hover{border-color:rgba(255,255,255,.12)}
+.obj-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+}
+.obj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.obj-meta{flex:1}
+.obj-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.obj-title{font-size:16px;font-weight:700;line-height:1.3}
+.obj-weight{font-size:12px;color:var(--muted);margin-top:4px}
+.obj-score-block{text-align:right;flex-shrink:0}
+.obj-pct{font-family:var(--font-mono);font-size:32px;font-weight:700;line-height:1}
+.obj-pct.high{color:var(--green)}
+.obj-pct.mid{color:var(--amber)}
+.obj-pct.low{color:var(--red)}
+.obj-pct.blue{color:var(--blue)}
+
+/* progress bar */
+.bar{height:6px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:20px}
+.bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.bar-fill.ok{background:linear-gradient(90deg,#15803d,#4ade80)}
+.bar-fill.mid{background:linear-gradient(90deg,#ca8a04,#facc15)}
+.bar-fill.low{background:linear-gradient(90deg,#c2410c,#fb923c)}
+.bar-fill.blue{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.bar-fill.purple{background:linear-gradient(90deg,var(--purple),#ec4899)}
+
+/* KR LIST */
+.kr-list{display:flex;flex-direction:column;gap:0}
+.kr{padding:12px 0;border-top:1px solid rgba(255,255,255,.05)}
+.kr:first-child{border-top:none;padding-top:0}
+.kr-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.kr-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.35}
+.kr-pct-val{font-family:var(--font-mono);font-size:13px;font-weight:600;flex-shrink:0}
+.kr-pct-val.ok{color:var(--green)}
+.kr-pct-val.mid{color:var(--amber)}
+.kr-pct-val.low{color:var(--red)}
+.kr-pct-val.blue{color:var(--blue)}
+.kr-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+
+/* Left accent line by O */
+.obj-card.o1{border-left:3px solid var(--amber)}
+.obj-card.o2{border-left:3px solid var(--blue)}
+.obj-card.o3{border-left:3px solid var(--purple)}
+.obj-card.o4{border-left:3px solid var(--green)}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .overall{flex-direction:column;align-items:flex-start}
+  h1{font-size:26px}
+  .obj-head{flex-direction:column;gap:8px}
+  .obj-score-block{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Nexus DC · Data Center Product</div>
+    <h1>OKR Q1'26 — <span>Progress Report</span></h1>
+    <div class="meta-row">
+      <div class="chip"><span>Период</span><b>с 19 февраля по 24 апреля</b></div>
+      <div class="chip"><span>Версия</span><b>1.0 · дедлайн 02.04.2026</b></div>
+      <div class="chip"><span>Scope</span><b>PMF readiness</b></div>
+      <div class="chip"><span>Role</span><b>Product CEO</b></div>
+    </div>
+  </div>
+
+  <!-- OVERALL -->
+  <div class="overall">
+    <svg style="position:absolute;width:0;height:0">
+      <defs>
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#4f8cff"/>
+          <stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 130 130" width="130" height="130">
+        <circle class="ring-bg" cx="65" cy="65" r="54"/>
+        <circle class="ring-fill" cx="65" cy="65" r="54"
+          stroke-dasharray="339.3"
+          stroke-dashoffset="95" id="mainRing"/>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-pct">72%</span>
+        <span class="ring-lbl">взвеш. итог</span>
+      </div>
+    </div>
+    <div class="overall-text">
+      <div class="overall-title">Overall completion · Q1'26</div>
+    </div>
+  </div>
+
+  <!-- O1 -->
+  <div class="obj-card o1">
+    <div class="obj-head">
+      <div class="obj-meta">
+        <div class="obj-num">Objective 1 · вес 40%</div>
+        <div class="obj-title">Валидировать рыночную потребность и ценность продукта</div>
+        <div class="obj-weight">Приоритет следующего цикла: beta-активация и WTP-сигналы через живые встречи</div>
+      </div>
+      <div class="obj-score-block">
+        <div class="obj-pct mid">60%</div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill mid" style="width:60%"></div></div>
+    <div class="kr-list">
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR1: 50 активных beta-пользователей из ICP с еженедельным использованием</span>
+          <span class="kr-pct-val low">30%</span>
+        </div>
+        <div class="bar"><div class="bar-fill low" style="width:30%"></div></div>
+        <div class="kr-note">Демо-артефакты и lead registry готовы, активный outreach запущен. Часть готовности по инфраструктуре/деплою отражена в O2 (architecture baseline). Beta-объём нарастает, цель переходит в Q2.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR2: ≥20 strong pain cases + usage repeat</span>
+          <span class="kr-pct-val ok">100% ✓</span>
+        </div>
+        <div class="bar"><div class="bar-fill ok" style="width:100%"></div></div>
+        <div class="kr-note">Pain map задокументирована. Топ-3: тепловой/простойный риск, деградация/RUL, энергозатраты. Применяется в питчах и one-pager.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR3: ≥60% confirmed willingness-to-pay</span>
+          <span class="kr-pct-val low">50%</span>
+        </div>
+        <div class="bar"><div class="bar-fill low" style="width:50%"></div></div>
+        <div class="kr-note">Первые money-сигналы: 5 компаний перешли к формированию КП. Структурированная WTP-валидация объединяется с pilot offer в Q2.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- O2 -->
+  <div class="obj-card o2">
+    <div class="obj-head">
+      <div class="obj-meta">
+        <div class="obj-num">Objective 2 · вес 35%</div>
+        <div class="obj-title">Сформировать продуктовую и архитектурную основу для MVP</div>
+        <div class="obj-weight">Dashboard и ML baseline готовы к presale-встречам</div>
+      </div>
+      <div class="obj-score-block">
+        <div class="obj-pct blue">76%</div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill blue" style="width:76%"></div></div>
+    <div class="kr-list">
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR1: UX core flows validated, demo-loop готов к питчам</span>
+          <span class="kr-pct-val ok">85%</span>
+        </div>
+        <div class="bar"><div class="bar-fill ok" style="width:85%"></div></div>
+        <div class="kr-note">Интерактивный дашборд и storyline «где горит → почему → что делать» готовы. Проведены presale-встречи.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR2: Architecture + production baseline (deploy, stability)</span>
+          <span class="kr-pct-val mid">78%</span>
+        </div>
+        <div class="bar"><div class="bar-fill mid" style="width:78%"></div></div>
+        <div class="kr-note">ML baseline и data flow работают; учтён прогресс по GitHub Pages, serve.sh, гайду и стабильности демо. ML-архитектура зафиксирована: LSTM Temperature Forecast, RUL Model, FMS Scenario Engine.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR3: ML prediction layer — synthetic data pipeline + baseline model</span>
+          <span class="kr-pct-val mid">65%</span>
+        </div>
+        <div class="bar"><div class="bar-fill mid" style="width:65%"></div></div>
+        <div class="kr-note">Synthetic data pipeline и baseline model готовы. Переход на Soda и real telemetry — Q2–Q3 roadmap.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- O3 -->
+  <div class="obj-card o3">
+    <div class="obj-head">
+      <div class="obj-meta">
+        <div class="obj-num">Objective 3 · вес 25%</div>
+        <div class="obj-title">Подготовить продукт к фазе Product–Market Fit в Q2</div>
+        <div class="obj-weight">PMF-doc и roadmap с метриками зафиксированы, трекинг ценности — в Q2</div>
+      </div>
+      <div class="obj-score-block">
+        <div class="obj-pct mid">70%</div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" style="width:70%;background:linear-gradient(90deg,var(--purple),#ec4899)"></div></div>
+    <div class="kr-list">
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR1: PMF tracking — activation / retention / event coverage</span>
+          <span class="kr-pct-val mid">66%</span>
+        </div>
+        <div class="bar"><div class="bar-fill mid" style="width:66%"></div></div>
+        <div class="kr-note">North Star метрика определена: «racks monitored × weekly active». Трекинг встроен в продуктовый roadmap Q2.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR2: PMF-doc (ICP, JTBD, value prop, метрики успеха)</span>
+          <span class="kr-pct-val mid">72%</span>
+        </div>
+        <div class="bar"><div class="bar-fill mid" style="width:72%"></div></div>
+        <div class="kr-note">PMF-doc оформлен: ICP, use case, value prop, quality bar для beta. Обновление по первым диалогам встреч — в работе.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR3: Q2 roadmap привязан к PMF-метрикам с чекпоинтами</span>
+          <span class="kr-pct-val mid">72%</span>
+        </div>
+        <div class="bar"><div class="bar-fill mid" style="width:72%"></div></div>
+        <div class="kr-note">Roadmap Q2 v2 собран с PMF-чекпоинтами по каждому спринту. Импорт в Jira — в работе.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- O4 -->
+  <div class="obj-card o4">
+    <div class="obj-head">
+      <div class="obj-meta">
+        <div class="obj-num">Objective 4 · вес 15%</div>
+        <div class="obj-title">GTM и sales readiness — подготовить продукт к продажам</div>
+        <div class="obj-weight">Закрыто: live sales-контур, 18 встреч, 5 компаний в стадии КП</div>
+      </div>
+      <div class="obj-score-block">
+        <div class="obj-pct high">100%</div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill ok" style="width:100%"></div></div>
+    <div class="kr-list">
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR1: One-pager для питчей + сценарий демо</span>
+          <span class="kr-pct-val ok">100% ✓</span>
+        </div>
+        <div class="bar"><div class="bar-fill ok" style="width:100%"></div></div>
+        <div class="kr-note">One-pager, pitch deck и storyline применяются в живых встречах. Персонализация под сегменты работает.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR2: Sales deck + demo в живых встречах</span>
+          <span class="kr-pct-val ok">100% ✓</span>
+        </div>
+        <div class="bar"><div class="bar-fill ok" style="width:100%"></div></div>
+        <div class="kr-note">Проведено 18 встреч за период с 19 февраля по 24 апреля. Интерес высокий, прямых отказов нет. 5 компаний → стадия КП.</div>
+      </div>
+      <div class="kr">
+        <div class="kr-top">
+          <span class="kr-name">KR3: Lead registry + интерактивный sales-dashboard опубликован</span>
+          <span class="kr-pct-val ok">100% ✓</span>
+        </div>
+        <div class="bar"><div class="bar-fill ok" style="width:100%"></div></div>
+        <div class="kr-note">Lead Registry (Google Sheets, 66 компаний → 150+ план) и интерактивный dashboard как единая система управления воронкой.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// animate bars from 0
+requestAnimationFrame(() => {
+  const fills = document.querySelectorAll('.bar-fill');
+  fills.forEach(el => {
+    const target = el.style.width;
+    el.style.width = '0';
+    requestAnimationFrame(() => {
+      setTimeout(() => { el.style.width = target; }, 80);
+    });
+  });
+});
+
+// animate ring
+const ring = document.getElementById('mainRing');
+const circ = 339.3;
+const pct = 72;
+ring.style.strokeDashoffset = circ;
+setTimeout(() => {
+  ring.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+  ring.style.strokeDashoffset = circ * (1 - pct / 100);
+}, 100);
+</script>
+</body>
+</html>
